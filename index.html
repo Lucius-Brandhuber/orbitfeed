@@ -343,23 +343,23 @@
       <span class="brand-name">Orbitfeed</span>
     </a>
     <nav>
-      <span class="status-pill"><span class="status-dot"></span>live · rede Solana (simulado)</span>
+      <span class="status-pill"><span class="status-dot"></span>rastreando a rede Solana agora (simulado)</span>
     </nav>
   </header>
 
   <section class="hero">
-    <p class="eyebrow">⚡ radar de memecoins novas</p>
-    <h1>As memecoins da Solana que mais estão bombando, em tempo real.</h1>
-    <p>O Orbitfeed varre pools novos na Solana e ranqueia por valorização em seis janelas de tempo. Este preview mostra 5 de 20 moedas rastreadas na janela de 5m — instale o overlay para destravar o board completo em qualquer aba.</p>
+    <p class="eyebrow">⚡ enquanto você lê isso, uma moeda nova acabou de nascer</p>
+    <h1>A gente encontra a próxima memecoin explosiva da Solana antes do resto do mercado perceber.</h1>
+    <p>Todo pump começa do mesmo jeito: alguém viu primeiro. O Orbitfeed varre cada pool novo que nasce na Solana, segundo a segundo, e separa o ruído do sinal de verdade — volume subindo, compradores entrando em bando, liquidez disparando. Este preview mostra 5 de 20 moedas no radar na janela de 5 minutos. As outras 15, incluindo as que estão subindo mais rápido agora, só aparecem pra quem já destravou o overlay.</p>
     <div class="hero-actions">
-      <a href="#unlock" class="btn btn-ghost">Ver como destravar ↓</a>
+      <a href="#unlock" class="btn btn-ghost">Quero ver antes de todo mundo ↓</a>
       <span class="sample-flag">⚠ dados de exemplo — não é cotação real</span>
     </div>
   </section>
 
   <div class="panel">
     <div class="panel-head">
-      <h2>🔥 Em alta agora</h2>
+      <h2>🔥 Disparando agora — e isso é só o que a gente te deixa ver</h2>
       <div class="window-tabs">
         <span class="window-tab active">5m</span>
         <span class="window-tab locked">15m</span>
@@ -384,21 +384,21 @@
       <table class="overlay-fade-table">
         <tbody id="lockedBody"></tbody>
       </table>
-      <div class="lock-caption">+15 moedas rastreadas · destrave para ver todas</div>
+      <div class="lock-caption">+15 moedas borradas aí em cima — algumas já estão subindo mais forte que as 5 de cima. Destrave antes que elas saiam do radar.</div>
     </div>
   </div>
 
   <div class="cta-panel" id="unlock">
-    <h3>Destrave o board completo</h3>
-    <p>Arraste o botão abaixo para a sua barra de favoritos. Clique nele em qualquer aba de corretora pra abrir o overlay do Orbitfeed — as 20 moedas, todas as janelas, sem trocar de aba.</p>
+    <h3>Não fica só olhando de fora enquanto ela sobe</h3>
+    <p>Arraste o botão abaixo pra sua barra de favoritos agora. A partir daí, o overlay completo do Orbitfeed abre em cima de qualquer aba de corretora — as 20 moedas, todas as 6 janelas de tempo, atualizando sozinho. Quem vê o movimento primeiro é quem decide primeiro. O resto só fica sabendo depois, nos comentários.</p>
     <div class="bookmark-row">
-      <a class="bookmarklet-btn" id="bookmarkletLink" href="#" draggable="true" title="Arraste para a barra de favoritos">⇡ Orbitfeed Overlay</a>
-      <button class="btn btn-primary" id="simulateBtn">Pré-visualizar o overlay</button>
+      <a class="bookmarklet-btn" id="bookmarkletLink" href="#" draggable="true" title="Arraste para a barra de favoritos">⇡ Destravar Orbitfeed</a>
+      <button class="btn btn-primary" id="simulateBtn">Ver o overlay completo agora</button>
     </div>
-    <p class="drag-hint">Arraste para a barra de favoritos · ou clique em "Pré-visualizar o overlay" sem instalar</p>
+    <p class="drag-hint">Arraste para a barra de favoritos · ou clique em "Ver o overlay completo agora" sem instalar nada</p>
     <div class="alt-actions">
       <button id="verifyBtn">Já adicionei — verificar</button>
-      <button id="laterBtn">Agora não — manter preview</button>
+      <button id="laterBtn">Agora não — continuar só com o preview</button>
     </div>
   </div>
 
@@ -415,7 +415,7 @@
       <button class="close" id="overlayClose" aria-label="Fechar overlay">✕</button>
     </div>
     <div class="overlay-body">
-      <p class="line">Conectado a <span class="k">6 janelas de tempo</span> · <span class="k">20 moedas</span> · dados de exemplo</p>
+      <p class="line">Conectado a <span class="k">6 janelas de tempo</span> · <span class="k">20 moedas</span> no radar · dados de exemplo — é assim que o board completo fica, 24h por dia</p>
       <table class="overlay-full-table">
         <thead>
           <tr><th>Moeda</th><th class="num">Preço</th><th class="num">Δ</th><th class="num">Liq</th></tr>
@@ -621,7 +621,7 @@
   }
 
   document.getElementById('verifyBtn').addEventListener('click', () => showToast('Procurando o overlay nos seus favoritos…'));
-  document.getElementById('laterBtn').addEventListener('click', () => showToast('Sem problema — continua no preview de 5 moedas.'));
+  document.getElementById('laterBtn').addEventListener('click', () => showToast('Sem problema — mas as outras 15 continuam subindo sem você ver.'));
   link.addEventListener('click', (e) => { e.preventDefault(); showToast('Arraste este botão para a barra de favoritos em vez de clicar.'); });
 })();
 </script>
