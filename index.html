@@ -1,0 +1,627 @@
+<title>Orbitfeed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0714;
+    --surface: #160f28;
+    --surface-2: #1d1536;
+    --border: #2f2452;
+    --text: #f3eeff;
+    --text-muted: #ab9bd1;
+    --text-dim: #6c5a96;
+    --accent: #9945ff;
+    --accent-soft: #c399ff;
+    --accent-2: #14f195;
+    --accent-glow: rgba(153, 69, 255, 0.28);
+    --accent2-glow: rgba(20, 241, 149, 0.18);
+    --warn: #f2b134;
+    --danger: #ff5f7e;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --display: 'Space Grotesk', ui-sans-serif, sans-serif;
+    --ui: 'Inter', ui-sans-serif, sans-serif;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f7f4fc;
+      --surface: #ffffff;
+      --surface-2: #f1eafb;
+      --border: #e2d6f5;
+      --text: #1d1330;
+      --text-muted: #6d5c8e;
+      --text-dim: #a797c4;
+      --accent: #7c2bf0;
+      --accent-soft: #9955e8;
+      --accent-2: #0e9c7c;
+      --accent-glow: rgba(124, 43, 240, 0.14);
+      --accent2-glow: rgba(14, 156, 124, 0.12);
+      --warn: #b8780e;
+      --danger: #c9394f;
+    }
+  }
+
+  :root[data-theme="light"] {
+    --bg: #f7f4fc;
+    --surface: #ffffff;
+    --surface-2: #f1eafb;
+    --border: #e2d6f5;
+    --text: #1d1330;
+    --text-muted: #6d5c8e;
+    --text-dim: #a797c4;
+    --accent: #7c2bf0;
+    --accent-soft: #9955e8;
+    --accent-2: #0e9c7c;
+    --accent-glow: rgba(124, 43, 240, 0.14);
+    --accent2-glow: rgba(14, 156, 124, 0.12);
+    --warn: #b8780e;
+    --danger: #c9394f;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--ui);
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  /* ambient background field */
+  .field {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  }
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.55;
+    will-change: transform;
+  }
+  .orb-a {
+    width: 560px; height: 560px; top: -180px; left: -140px;
+    background: radial-gradient(circle at 30% 30%, var(--accent), transparent 70%);
+    animation: driftA 22s ease-in-out infinite;
+  }
+  .orb-b {
+    width: 480px; height: 480px; top: 10%; right: -160px;
+    background: radial-gradient(circle at 60% 40%, var(--accent-2), transparent 70%);
+    animation: driftB 26s ease-in-out infinite;
+  }
+  .orb-c {
+    width: 420px; height: 420px; bottom: -200px; left: 20%;
+    background: radial-gradient(circle at 50% 50%, var(--accent-soft), transparent 70%);
+    animation: driftC 30s ease-in-out infinite;
+  }
+  @keyframes driftA {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(60px, 90px) scale(1.12); }
+  }
+  @keyframes driftB {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-70px, 60px) scale(0.92); }
+  }
+  @keyframes driftC {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(40px, -50px) scale(1.08); }
+  }
+
+  .spark {
+    position: absolute; border-radius: 50%; background: var(--accent-soft);
+    opacity: 0; animation: spark linear infinite;
+  }
+  @keyframes spark {
+    0% { opacity: 0; transform: translateY(0) scale(0.6); }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.5; }
+    100% { opacity: 0; transform: translateY(-120vh) scale(1); }
+  }
+
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px 80px; position: relative; z-index: 1; }
+
+  /* header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 36px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: conic-gradient(from 220deg, var(--accent), var(--accent-2), var(--accent-soft), var(--accent));
+    position: relative;
+    box-shadow: 0 0 0 1px var(--border), 0 0 18px var(--accent-glow);
+    animation: spin 6s linear infinite;
+  }
+  @keyframes spin { to { filter: hue-rotate(10deg); transform: rotate(360deg); } }
+  .brand-mark::after {
+    content: ""; position: absolute; inset: 7px;
+    background: var(--bg); border-radius: 4px;
+  }
+  .brand-name { font-family: var(--display); font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted);
+    border: 1px solid var(--border); border-radius: 100px; padding: 5px 10px 5px 8px;
+    background: var(--surface);
+  }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 8px var(--accent-2); animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  /* hero */
+  .hero { padding: 10px 0 34px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 0.74rem; color: var(--accent-soft);
+    text-transform: uppercase; letter-spacing: 0.12em; margin: 0 0 14px;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  h1 {
+    font-family: var(--display); font-size: clamp(1.9rem, 4vw, 2.8rem);
+    line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 14px; text-wrap: balance;
+    background: linear-gradient(100deg, var(--text) 35%, var(--accent-soft) 60%, var(--accent-2) 85%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    background-size: 180% 100%;
+    animation: shimmer 7s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  .hero p { color: var(--text-muted); font-size: 1.02rem; max-width: 58ch; line-height: 1.6; margin: 0 0 22px; }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .sample-flag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 0.72rem; color: var(--warn);
+    border: 1px solid var(--warn); border-radius: 100px; padding: 5px 11px;
+    background: rgba(242, 177, 52, 0.08);
+  }
+
+  .btn {
+    font-family: var(--ui); font-weight: 600; font-size: 0.88rem;
+    border-radius: 9px; padding: 10px 16px; border: 1px solid transparent;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    text-decoration: none; transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn-primary {
+    background: linear-gradient(120deg, var(--accent), var(--accent-soft));
+    color: #fff;
+  }
+  .btn-primary:hover { box-shadow: 0 0 0 4px var(--accent-glow); transform: translateY(-1px); }
+  .btn-ghost { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); }
+
+  /* feed panel */
+  .panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; margin-bottom: 22px;
+    box-shadow: 0 0 0 1px transparent, 0 20px 50px -30px var(--accent-glow);
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    flex-wrap: wrap; gap: 8px;
+  }
+  .panel-head h2 { font-family: var(--display); font-size: 0.98rem; margin: 0; font-weight: 600; }
+  .panel-head-note {
+    font-family: var(--mono); font-size: 0.68rem; color: var(--warn);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .window-tabs { display: flex; gap: 4px; background: var(--surface-2); border-radius: 8px; padding: 3px; }
+  .window-tab {
+    font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted);
+    padding: 5px 10px; border-radius: 6px; cursor: pointer; user-select: none;
+  }
+  .window-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 0 var(--border); }
+  .window-tab.locked { opacity: 0.4; cursor: not-allowed; }
+
+  table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.84rem; }
+  thead th {
+    text-align: left; font-weight: 500; color: var(--text-dim); font-size: 0.7rem;
+    text-transform: uppercase; letter-spacing: 0.06em; padding: 10px 18px; border-bottom: 1px solid var(--border);
+  }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: 11px 18px; }
+  .pair-name { color: var(--text); font-weight: 500; }
+  .pair-tag { color: var(--text-dim); font-size: 0.76rem; margin-left: 6px; }
+  .up { color: var(--accent-2); }
+  .down { color: var(--danger); }
+  .fire { margin-left: 6px; }
+  .flash-up { animation: flashUp 0.7s ease-out; }
+  .flash-down { animation: flashDown 0.7s ease-out; }
+  @keyframes flashUp { 0% { background: var(--accent2-glow); } 100% { background: transparent; } }
+  @keyframes flashDown { 0% { background: rgba(255, 95, 126, 0.16); } 100% { background: transparent; } }
+
+  .locked-row td { filter: blur(5px); user-select: none; pointer-events: none; }
+  .locked-row { position: relative; }
+
+  .lock-overlay { position: relative; }
+  .lock-overlay::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, transparent, var(--surface) 85%);
+    pointer-events: none;
+  }
+  .lock-caption {
+    position: absolute; left: 0; right: 0; bottom: 14px;
+    text-align: center; font-family: var(--mono); font-size: 0.76rem; color: var(--text-muted);
+  }
+
+  .cta-panel {
+    background: var(--surface); border: 1px solid var(--accent); border-radius: 14px;
+    padding: 26px; text-align: center; margin-bottom: 40px;
+    box-shadow: 0 0 40px -18px var(--accent-glow);
+  }
+  .cta-panel h3 { font-family: var(--display); font-size: 1.2rem; margin: 0 0 8px; }
+  .cta-panel p { color: var(--text-muted); font-size: 0.9rem; margin: 0 0 20px; line-height: 1.55; }
+  .bookmark-row { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+  .bookmarklet-btn {
+    font-family: var(--mono); font-weight: 600; font-size: 0.86rem;
+    background: linear-gradient(120deg, var(--accent), var(--accent-2));
+    color: #0b0714; border-radius: 9px;
+    padding: 11px 18px; cursor: grab; border: 1px dashed rgba(11,7,20,0.4);
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .bookmarklet-btn:active { cursor: grabbing; }
+  .drag-hint { font-size: 0.74rem; color: var(--text-dim); margin-top: 10px; font-family: var(--mono); }
+
+  .alt-actions { margin-top: 14px; display: flex; justify-content: center; gap: 18px; }
+  .alt-actions button {
+    background: none; border: none; color: var(--text-muted); font-size: 0.8rem;
+    text-decoration: underline; cursor: pointer; font-family: var(--ui);
+  }
+  .alt-actions button:hover { color: var(--text); }
+
+  footer {
+    border-top: 1px solid var(--border); padding-top: 20px;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    color: var(--text-dim); font-size: 0.78rem; font-family: var(--mono);
+  }
+
+  /* overlay terminal (bookmarklet simulation) */
+  .overlay-scrim {
+    position: fixed; inset: 0; background: rgba(8, 4, 16, 0.65);
+    display: none; align-items: flex-start; justify-content: center;
+    padding-top: 7vh; z-index: 50; backdrop-filter: blur(3px);
+  }
+  .overlay-scrim.open { display: flex; }
+  .overlay-term {
+    width: min(640px, 92vw); background: var(--surface); border: 1px solid var(--accent);
+    border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px -10px var(--accent-glow);
+    animation: dropIn 0.22s ease-out;
+    overflow: hidden;
+  }
+  @keyframes dropIn { from { transform: translateY(-14px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .overlay-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface-2);
+  }
+  .overlay-bar .title { font-family: var(--mono); font-size: 0.78rem; color: var(--accent-soft); display: flex; gap: 8px; align-items: center; }
+  .overlay-bar .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-2); }
+  .overlay-bar .close { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 0.95rem; padding: 2px 6px; }
+  .overlay-bar .close:hover { color: var(--text); }
+  .overlay-body { padding: 16px; font-family: var(--mono); font-size: 0.82rem; color: var(--text-muted); max-height: 54vh; overflow-y: auto; }
+  .overlay-body .line { margin: 0 0 8px; }
+  .overlay-body .k { color: var(--accent-soft); }
+  .overlay-full-table td, .overlay-full-table th { padding: 7px 10px; font-size: 0.78rem; }
+  .overlay-footer { padding: 10px 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; color: var(--text-dim); font-size: 0.72rem; font-family: var(--mono); }
+  kbd {
+    background: var(--surface-2); border: 1px solid var(--border); border-bottom-width: 2px;
+    border-radius: 4px; padding: 1px 5px; font-family: var(--mono); font-size: 0.72rem; color: var(--text);
+  }
+
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(10px);
+    background: var(--surface); border: 1px solid var(--accent); color: var(--text);
+    padding: 10px 16px; border-radius: 9px; font-size: 0.84rem; font-family: var(--ui);
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+
+<div class="field" id="field">
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+  <div class="orb orb-c"></div>
+</div>
+
+<div class="wrap">
+  <header>
+    <a href="#" class="brand">
+      <span class="brand-mark"></span>
+      <span class="brand-name">Orbitfeed</span>
+    </a>
+    <nav>
+      <span class="status-pill"><span class="status-dot"></span>live · rede Solana (simulado)</span>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">⚡ radar de memecoins novas</p>
+    <h1>As memecoins da Solana que mais estão bombando, em tempo real.</h1>
+    <p>O Orbitfeed varre pools novos na Solana e ranqueia por valorização em seis janelas de tempo. Este preview mostra 5 de 20 moedas rastreadas na janela de 5m — instale o overlay para destravar o board completo em qualquer aba.</p>
+    <div class="hero-actions">
+      <a href="#unlock" class="btn btn-ghost">Ver como destravar ↓</a>
+      <span class="sample-flag">⚠ dados de exemplo — não é cotação real</span>
+    </div>
+  </section>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2>🔥 Em alta agora</h2>
+      <div class="window-tabs">
+        <span class="window-tab active">5m</span>
+        <span class="window-tab locked">15m</span>
+        <span class="window-tab locked">1h</span>
+        <span class="window-tab locked">4h</span>
+        <span class="window-tab locked">24h</span>
+      </div>
+    </div>
+    <table id="feedTable">
+      <thead>
+        <tr>
+          <th>Moeda</th>
+          <th class="num">Preço</th>
+          <th class="num">5m Δ</th>
+          <th class="num">Liquidez</th>
+          <th class="num">Compras/Vendas</th>
+        </tr>
+      </thead>
+      <tbody id="feedBody"></tbody>
+    </table>
+    <div class="lock-overlay">
+      <table class="overlay-fade-table">
+        <tbody id="lockedBody"></tbody>
+      </table>
+      <div class="lock-caption">+15 moedas rastreadas · destrave para ver todas</div>
+    </div>
+  </div>
+
+  <div class="cta-panel" id="unlock">
+    <h3>Destrave o board completo</h3>
+    <p>Arraste o botão abaixo para a sua barra de favoritos. Clique nele em qualquer aba de corretora pra abrir o overlay do Orbitfeed — as 20 moedas, todas as janelas, sem trocar de aba.</p>
+    <div class="bookmark-row">
+      <a class="bookmarklet-btn" id="bookmarkletLink" href="#" draggable="true" title="Arraste para a barra de favoritos">⇡ Orbitfeed Overlay</a>
+      <button class="btn btn-primary" id="simulateBtn">Pré-visualizar o overlay</button>
+    </div>
+    <p class="drag-hint">Arraste para a barra de favoritos · ou clique em "Pré-visualizar o overlay" sem instalar</p>
+    <div class="alt-actions">
+      <button id="verifyBtn">Já adicionei — verificar</button>
+      <button id="laterBtn">Agora não — manter preview</button>
+    </div>
+  </div>
+
+  <footer>
+    <span>Orbitfeed Labs · fundada em 2026</span>
+    <span><kbd>Alt</kbd>+<kbd>O</kbd> abrir overlay · <kbd>Esc</kbd> fechar</span>
+  </footer>
+</div>
+
+<div class="overlay-scrim" id="overlayScrim">
+  <div class="overlay-term" role="dialog" aria-label="Overlay do Orbitfeed">
+    <div class="overlay-bar">
+      <span class="title"><span class="dot"></span>orbitfeed://overlay — board completo</span>
+      <button class="close" id="overlayClose" aria-label="Fechar overlay">✕</button>
+    </div>
+    <div class="overlay-body">
+      <p class="line">Conectado a <span class="k">6 janelas de tempo</span> · <span class="k">20 moedas</span> · dados de exemplo</p>
+      <table class="overlay-full-table">
+        <thead>
+          <tr><th>Moeda</th><th class="num">Preço</th><th class="num">Δ</th><th class="num">Liq</th></tr>
+        </thead>
+        <tbody id="overlayBody"></tbody>
+      </table>
+    </div>
+    <div class="overlay-footer">
+      <span>pressione <kbd>Esc</kbd> para fechar</span>
+      <span id="overlayClock">00:00:00</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  // ambient sparks
+  const field = document.getElementById('field');
+  for (let i = 0; i < 26; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    const size = Math.random() * 3 + 1;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.animationDuration = (Math.random() * 14 + 10) + 's';
+    s.style.animationDelay = (Math.random() * -20) + 's';
+    field.appendChild(s);
+  }
+
+  const syllables = ['NOVA','DRIFT','ECHO','ORBIT','PULSE','HALO','VOID','EMBER','QUARK','RIFT','GLIM','AXON','ZEN','KRIL','MOSS','FLUX','CORE','TIDE','SPUR','GRIT'];
+  function makePairs(n) {
+    const used = new Set();
+    const list = [];
+    while (list.length < n) {
+      const a = syllables[Math.floor(Math.random() * syllables.length)];
+      const name = a + (Math.random() > 0.5 ? 'X' : '');
+      if (used.has(name)) continue;
+      used.add(name);
+      list.push({
+        name,
+        tag: 'SOL',
+        price: +(Math.random() * 0.08 + 0.0008).toFixed(5),
+        delta: +(Math.random() * 180 + 15).toFixed(1),
+        liq: Math.floor(Math.random() * 480 + 12),
+        buys: Math.floor(Math.random() * 300 + 5),
+        sells: Math.floor(Math.random() * 300 + 5),
+      });
+    }
+    list.sort((a, b) => b.delta - a.delta);
+    return list;
+  }
+
+  let pairs = makePairs(20);
+
+  function fmtPrice(p) { return '$' + p.toFixed(5); }
+  function fmtDelta(d) {
+    const sign = d >= 0 ? '+' : '';
+    const fire = d >= 80 ? '<span class="fire">🔥</span>' : '';
+    return `<span class="${d >= 0 ? 'up' : 'down'}">${sign}${d.toFixed(1)}%</span>${fire}`;
+  }
+  function fmtLiq(l) { return '$' + l + 'k'; }
+
+  function renderVisible() {
+    const body = document.getElementById('feedBody');
+    body.innerHTML = pairs.slice(0, 5).map(p => `
+      <tr data-name="${p.name}">
+        <td><span class="pair-name">${p.name}</span><span class="pair-tag">/${p.tag}</span></td>
+        <td class="num">${fmtPrice(p.price)}</td>
+        <td class="num">${fmtDelta(p.delta)}</td>
+        <td class="num">${fmtLiq(p.liq)}</td>
+        <td class="num">${p.buys}/${p.sells}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderLocked() {
+    const body = document.getElementById('lockedBody');
+    const rows = pairs.slice(5, 8);
+    body.innerHTML = rows.map(p => `
+      <tr>
+        <td><span class="pair-name">${p.name}</span><span class="pair-tag">/${p.tag}</span></td>
+        <td class="num">${fmtPrice(p.price)}</td>
+        <td class="num">${fmtDelta(p.delta)}</td>
+        <td class="num">${fmtLiq(p.liq)}</td>
+        <td class="num">${p.buys}/${p.sells}</td>
+      </tr>
+    `).join('');
+    body.closest('table').classList.add('locked-row');
+    body.querySelectorAll('tr').forEach(tr => tr.classList.add('locked-row'));
+  }
+
+  function renderOverlay() {
+    const body = document.getElementById('overlayBody');
+    body.innerHTML = pairs.map(p => `
+      <tr data-name="${p.name}">
+        <td><span class="pair-name">${p.name}</span><span class="pair-tag">/${p.tag}</span></td>
+        <td class="num">${fmtPrice(p.price)}</td>
+        <td class="num">${fmtDelta(p.delta)}</td>
+        <td class="num">${fmtLiq(p.liq)}</td>
+      </tr>
+    `).join('');
+  }
+
+  function tick() {
+    pairs.forEach(p => {
+      const change = (Math.random() - 0.5) * 0.0006;
+      p.price = Math.max(0.0001, +(p.price + change).toFixed(5));
+      p.delta = Math.max(-40, +(p.delta + (Math.random() - 0.42) * 6).toFixed(1));
+      p.liq = Math.max(1, p.liq + Math.floor((Math.random() - 0.5) * 6));
+      p._up = change >= 0;
+    });
+    pairs.sort((a, b) => b.delta - a.delta);
+    renderVisible();
+    renderLocked();
+    if (overlayOpen) renderOverlay();
+    requestAnimationFrame(flashRows);
+  }
+
+  function flashRows() {
+    document.querySelectorAll('#feedBody tr, #overlayBody tr').forEach(tr => {
+      const p = pairs.find(x => x.name === tr.dataset.name);
+      if (!p) return;
+      tr.classList.remove('flash-up', 'flash-down');
+      void tr.offsetWidth;
+      tr.classList.add(p._up ? 'flash-up' : 'flash-down');
+    });
+  }
+
+  renderVisible();
+  renderLocked();
+  renderOverlay();
+  setInterval(tick, 2200);
+
+  // overlay controls
+  const scrim = document.getElementById('overlayScrim');
+  let overlayOpen = false;
+  let clockInterval;
+
+  function openOverlay() {
+    overlayOpen = true;
+    scrim.classList.add('open');
+    renderOverlay();
+    let seconds = 0;
+    const clockEl = document.getElementById('overlayClock');
+    clockInterval = setInterval(() => {
+      seconds++;
+      const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+      const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      clockEl.textContent = `${h}:${m}:${s}`;
+    }, 1000);
+  }
+  function closeOverlay() {
+    overlayOpen = false;
+    scrim.classList.remove('open');
+    clearInterval(clockInterval);
+  }
+
+  document.getElementById('simulateBtn').addEventListener('click', openOverlay);
+  document.getElementById('overlayClose').addEventListener('click', closeOverlay);
+  scrim.addEventListener('click', (e) => { if (e.target === scrim) closeOverlay(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey && (e.key === 'o' || e.key === 'O')) { e.preventDefault(); openOverlay(); }
+    if (e.key === 'Escape' && overlayOpen) closeOverlay();
+  });
+
+  // bookmarklet link: generates a real javascript: URI that opens a self-contained overlay
+  // wherever it's clicked, with no network calls and no reading of host-page data.
+  const bookmarkletSrc = `
+    (function(){
+      if (document.getElementById('__orbitfeed_overlay__')) return;
+      var s = document.createElement('div');
+      s.id = '__orbitfeed_overlay__';
+      s.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(8,4,16,.72);display:flex;align-items:flex-start;justify-content:center;padding-top:7vh;font-family:ui-monospace,monospace;';
+      s.innerHTML = '<div style="width:min(420px,90vw);background:#160f28;border:1px solid #9945ff;border-radius:12px;color:#f3eeff;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5);">'
+        + '<div style="display:flex;justify-content:space-between;margin-bottom:10px;">'
+        + '<strong style="color:#c399ff;">Orbitfeed overlay</strong>'
+        + '<button id="__orbitfeed_close__" style="background:none;border:none;color:#ab9bd1;cursor:pointer;font-size:14px;">fechar</button></div>'
+        + '<p style="font-size:13px;color:#ab9bd1;line-height:1.5;margin:0 0 10px;">Este é um painel de demonstração independente — ele não lê nem modifica esta página, e não faz nenhuma chamada de rede.</p>'
+        + '<p style="font-size:12px;color:#6c5a96;margin:0;">Esc também fecha este painel.</p>'
+        + '</div>';
+      document.body.appendChild(s);
+      function close(){ s.remove(); document.removeEventListener('keydown', onKey); }
+      document.getElementById('__orbitfeed_close__').onclick = close;
+      function onKey(e){ if (e.key === 'Escape') close(); }
+      document.addEventListener('keydown', onKey);
+    })();
+  `.replace(/\s+/g, ' ').trim();
+
+  const link = document.getElementById('bookmarkletLink');
+  link.href = 'javascript:' + encodeURIComponent(bookmarkletSrc);
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  document.getElementById('verifyBtn').addEventListener('click', () => showToast('Procurando o overlay nos seus favoritos…'));
+  document.getElementById('laterBtn').addEventListener('click', () => showToast('Sem problema — continua no preview de 5 moedas.'));
+  link.addEventListener('click', (e) => { e.preventDefault(); showToast('Arraste este botão para a barra de favoritos em vez de clicar.'); });
+})();
+</script>
